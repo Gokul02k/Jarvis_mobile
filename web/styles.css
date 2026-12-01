@@ -357,6 +357,7 @@ button.chip-btn { padding: 7px 14px; border-radius: 99px; border: 1px dashed rgb
 .kv dd { text-align: right; font-weight: 600; overflow-wrap: anywhere; padding-left: 12px; }
 .kv dt:nth-last-child(2), .kv dd:last-child { border-bottom: 0; }
 
+.hint.warn-box { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 179, 64, .35); background: rgba(255, 179, 64, .08); color: var(--text); }
 .hint { font-size: 13px; color: var(--muted); margin: 0; }
 .hint code { color: var(--accent); }
 .ok { color: var(--ok); }

@@ -468,6 +468,7 @@ class JarvisBridge(
         .toString()
 
     @JavascriptInterface fun screenGlobal(action: String): String = ScreenService.global(action)
+    @JavascriptInterface fun screenDisable(): String = ScreenService.disable()
     @JavascriptInterface fun screenRead(maxChars: String): String = ScreenService.read(maxChars.toIntOrNull() ?: 4000)
     @JavascriptInterface fun screenTap(target: String): String = ScreenService.tap(target)
     @JavascriptInterface fun screenScroll(direction: String): String = ScreenService.scroll(direction)

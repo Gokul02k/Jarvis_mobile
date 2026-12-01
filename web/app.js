@@ -908,11 +908,16 @@ function refreshScreenState() {
   $('#screen-title').textContent = title;
   $('#screen-detail').textContent = detail;
   $('#btn-screen-on').textContent = btn;
+  $('#btn-screen-off').hidden = !st.enabled;
 }
 if (NATIVE) {
   $('#btn-screen-on').addEventListener('click', () => NATIVE.openScreenSetup('accessibility'));
   $('#btn-notify-on').addEventListener('click', () => NATIVE.openNotifyAccess());
   $('#btn-app-info').addEventListener('click', () => NATIVE.openScreenSetup('app_info'));
+  $('#btn-screen-off').addEventListener('click', () => {
+    nativeSync('screenDisable');
+    setTimeout(refreshScreenState, 600);
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && dialog.open) { refreshScreenState(); refreshNotifyState(); } });
 }
 

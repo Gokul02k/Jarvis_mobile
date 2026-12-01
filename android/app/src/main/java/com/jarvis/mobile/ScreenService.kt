@@ -52,6 +52,14 @@ class ScreenService : AccessibilityService() {
             return res(s.performGlobalAction(action), "action" to name)
         }
 
+        /** Switches screen control off completely (payment / banking apps refuse to run while it's on). */
+        fun disable(): String {
+            val s = instance ?: return res(true, "already" to true)
+            s.disableSelf()
+            instance = null
+            return res(true)
+        }
+
         fun read(maxChars: Int): String {
             val s = instance ?: return NOT_ON
             val root = s.targetRoot() ?: return res(false, "error" to "Nothing on screen to read.")

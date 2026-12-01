@@ -122,6 +122,8 @@ export const BUILTINS = [
     re: /^(?:tap|click|press|touch|hit|select)(?: on)?(?: the)? (.+?)(?: button| link)?$/, run: (m) => screen('tap', m[1], '') },
   { group: 'Screen', examples: ['type hello how are you'], native: true,
     re: /^(?:type|enter)(?: in)? (.+)$/, run: (m) => screen('type', m[1], '') },
+  { group: 'Screen', native: true, re: /^(?:turn off|disable|stop|switch off)(?: the)? screen control$/,
+    run: () => { nativeSync('screenDisable'); return 'Screen control is off. Payment apps will work again. Turn it back on in Settings, under Commands.'; } },
   { group: 'Screen', examples: ['read the screen', 'read this'], native: true,
     re: /^read(?: out| me)?(?: the| this| my)?(?: screen| page| message| article| it)?(?: aloud| out loud)?$/,
     run: () => {
