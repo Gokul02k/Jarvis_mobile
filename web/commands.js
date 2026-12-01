@@ -81,8 +81,9 @@ const SETTING_PAGES = [
 
 // ------------------------------------------------------------------ notifications
 
-// A reply waiting for "yes" (Jarvis always reads it back first).
+// A reply or WhatsApp message waiting for "yes" (Jarvis always reads it back first).
 let pendingReply = null;
+let pendingSend = null; // WhatsApp chat open with the text typed: "yes" taps Send
 
 function notifState(r) {
   if (r?.needsSetup) return 'Notification access is off. Turn it on in Settings, under Commands.';
@@ -136,13 +137,40 @@ export const BUILTINS = [
   // ---- notifications
   { group: 'Notifications', native: true, re: /^(yes|yeah|yep|send( it)?|ok(ay)? send( it)?|go ahead|sure)$/,
     run: () => {
+      if (pendingSend && Date.now() - pendingSend.at < 120_000) {
+        const { to } = pendingSend; pendingSend = null;
+        const r = nativeSync('screenTap', 'Send');
+        return r?.ok ? `Sent to ${to}.` : r?.needsSetup ? 'Screen control is off, so please tap Send yourself.' : 'I couldn\'t find the Send button. Please tap it yourself.';
+      }
       if (!pendingReply || Date.now() - pendingReply.at > 90_000) return undefined; // not a reply confirmation
       const { to, message } = pendingReply; pendingReply = null;
       const r = nativeSync('notifyReply', to, message);
       return notifState(r) || (r?.ok ? `Sent to ${r.to}.` : r?.error || 'I couldn\'t send it.');
     } },
   { group: 'Notifications', native: true, re: /^(no|nope|don't send( it)?|cancel( it)?|don't)$/,
-    run: () => { if (!pendingReply) return undefined; pendingReply = null; return 'Okay, not sent.'; } },
+    run: () => {
+      if (!pendingReply && !pendingSend) return undefined;
+      pendingReply = null; pendingSend = null;
+      return 'Okay, not sent.';
+    } },
+  { group: 'Notifications', examples: ['WhatsApp Amma saying I\'m on my way'],
+    re: /^(?:send |write )?(?:a )?whats ?app(?: message)? to (.+?)(?:\s*:\s*|\s+(?:saying|that)\s+)(.+)$|^(?:send|message|text|tell|whats ?app) (.+?) (?:on whats ?app )?(?:saying|that)\s+(.+)$|^send (.+?) to (.+?) on whats ?app$/,
+    run: async (m, ctx, t) => {
+      if (!/whats ?app/.test(t)) return undefined; // "tell X that…" without WhatsApp: not this command
+      const who = (m[1] || m[3] || m[6]).replace(/ on whats ?app$/, ''), message = m[2] || m[4] || m[5];
+      const r = await runTool('find_contact', { name: who }, ctx);
+      const matches = r?.matches || [];
+      const exact = matches.filter(c => c.name.toLowerCase() === who.toLowerCase());
+      const pick = exact.length === 1 ? exact[0] : matches.length === 1 ? matches[0] : null;
+      if (!matches.length) return `I couldn't find ${who} in your contacts.`;
+      if (!pick) return null; // several people match: the AI asks which one
+      await runTool('send_whatsapp', { phone_number: pick.number, message }, ctx);
+      if (NATIVE && nativeSync('screenState')?.connected) {
+        pendingSend = { to: pick.name, at: Date.now() };
+        return `WhatsApp to ${pick.name}: “${message}”. Should I send it?`;
+      }
+      return `I've opened WhatsApp to ${pick.name} with your message. Tap Send.`;
+    } },
   { group: 'Notifications', examples: ['read my notifications', 'messages from Amma', 'reply to Amma coming in 10 minutes'], native: true,
     re: /^(?:read|check|show|what are|any)(?: me)?(?: my| the)?(?: new)? notifications?(?: please)?$|^do i have any (?:new )?notifications$/,
     run: () => {

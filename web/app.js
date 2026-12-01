@@ -448,6 +448,7 @@ function systemPrompt() {
     'For current facts (news, scores, prices, recent events) or anything you are unsure about, use search_web and answer in a sentence or two, naming the source. To summarise a link or article, use read_webpage; for what is on the screen, read_screen.',
     'Whenever the user mentions a lasting fact about themselves (people in their life, preferences, routines, places, important dates), save it with the remember tool without being asked and without announcing it.',
     NATIVE ? 'You can see and control the phone screen: use read_screen when the user asks about what is on their screen (read, summarise, explain, reply to a message), and screen_action to go back, scroll, tap a button by its label or type text.' : '',
+    NATIVE ? 'To do something inside an app, work step by step like a person: open_app, then read_screen, then screen_action tap on an exact label from its "tappable" list, then read_screen again to check, and so on. To message someone on WhatsApp, prefer find_contact + send_whatsapp (it opens the chat with the text typed), then tap Send only after the user says yes. If screen control is off, say so and suggest turning it on in Settings → Commands.' : '',
     NATIVE ? 'You can read notifications with read_notifications (to summarise them, say what is important, or find messages from someone) and reply to chat messages with reply_to_message, but only after reading the reply back and getting a yes.' : '',
     `Current local time: ${now.toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' })} (${Intl.DateTimeFormat().resolvedOptions().timeZone}).`,
     memory.length ? `What you remember about the user:\n- ${memory.join('\n- ')}` : '',
@@ -513,7 +514,7 @@ async function askAI(text, signal, speaker) {
   history.push({ role: 'user', content: text });
   const ctx = { settings, ui, signal, alert: fireAlert };
   try {
-    for (let step = 0; step < 6; step++) {
+    for (let step = 0; step < 12; step++) { // in-app tasks (open → read → tap → type → send) take several steps
       const res = await chat(settings, {
         system: systemPrompt(), messages: history, tools: toolsFor(settings), signal,
         onText: speaker && settings.streaming !== false ? (t) => speaker.onText(t) : undefined,

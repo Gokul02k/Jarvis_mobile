@@ -66,7 +66,13 @@ class ScreenService : AccessibilityService() {
             val lines = LinkedHashSet<String>()
             s.collect(root, lines, 0)
             val text = lines.joinToString("\n").take(maxChars)
-            return res(true, "app" to s.appLabel(root.packageName?.toString()), "text" to text, "truncated" to (text.length >= maxChars))
+            // What can be acted on: tappable things by their label, and text boxes.
+            val buttons = LinkedHashSet<String>()
+            val fields = mutableListOf<String>()
+            s.actionable(root, buttons, fields, 0)
+            return res(true, "app" to s.appLabel(root.packageName?.toString()), "text" to text,
+                "tappable" to org.json.JSONArray(buttons.take(60)), "text_boxes" to org.json.JSONArray(fields.take(5)),
+                "truncated" to (text.length >= maxChars))
         }
 
         fun tap(target: String): String {
@@ -143,6 +149,27 @@ class ScreenService : AccessibilityService() {
             if (!t.isNullOrEmpty() && t.length > 1) out.add(t.replace(Regex("\\s+"), " "))
         }
         for (i in 0 until n.childCount) collect(n.getChild(i), out, depth + 1)
+    }
+
+    private fun labelOf(n: AccessibilityNodeInfo, depth: Int = 0): String? {
+        val own = (n.contentDescription ?: n.text)?.toString()?.trim()
+        if (!own.isNullOrEmpty()) return own
+        if (depth > 3) return null
+        for (i in 0 until n.childCount) labelOf(n.getChild(i) ?: continue, depth + 1)?.let { return it }
+        return null
+    }
+
+    private fun actionable(n: AccessibilityNodeInfo?, buttons: MutableSet<String>, fields: MutableList<String>, depth: Int) {
+        if (n == null || depth > 40 || buttons.size > 80) return
+        if (n.isVisibleToUser) {
+            if (n.isEditable) {
+                val hint = if (Build.VERSION.SDK_INT >= 26) n.hintText?.toString() else null
+                fields.add((hint ?: n.text?.toString() ?: "text box").take(60))
+            } else if (n.isClickable) {
+                labelOf(n)?.replace(Regex("\\s+"), " ")?.take(60)?.let { buttons.add(it) }
+            }
+        }
+        for (i in 0 until n.childCount) actionable(n.getChild(i), buttons, fields, depth + 1)
     }
 
     private fun find(root: AccessibilityNodeInfo, target: String): AccessibilityNodeInfo? {

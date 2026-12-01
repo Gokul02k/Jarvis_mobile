@@ -91,7 +91,7 @@ Anything handled on the phone shows an **instant** tag in the chat. Quiet action
 | ⚙️ **Settings panels** | “Turn on Bluetooth” · “Wi-Fi on” · “Open location settings” *(Android only lets apps open these panels, not flip the switch)* |
 | 🎵 **Music** | “Pause” · “Resume” · “Next song” · “Play Believer on Spotify” |
 | 🗺️ **Web & maps** | “Search for cricket score” · “Navigate to the airport” · “What's the weather” · “Will it rain tomorrow” · “What's the news” · “News about cricket” |
-| 🔔 **Notifications** | “Read my notifications” · “Messages from Amma” · “Reply to Amma coming in 10 minutes” → “Yes” |
+| 🔔 **Messages** | “Read my notifications” · “Messages from Amma” · “Reply to Amma coming in 10 minutes” → “Yes” · “WhatsApp Amma saying I'm on my way” → “Yes” (taps Send with screen control on) |
 | 📅 **Calendar** | “What's on my calendar today” · “My schedule tomorrow” · “What's my next meeting” |
 | ☀️ **Briefing** | “Morning briefing” · “Brief me” |
 | 📝 **Notes & memory** | “Note buy milk” · “Read my notes” · “What do you remember about me” |
@@ -155,7 +155,7 @@ Just say it naturally. The AI decides which of its 38 actions to use.
 | 🌦️ **Weather** | “Will it rain tomorrow?” · “Weather in Chennai” | ✅ | ✅ |
 | 📍 **Location** | “Where am I?” | ✅ | ✅ |
 | 👀 **Read the screen** | “What does this message say?” · “Summarise this page” | ✅ | — |
-| 🖐️ **Control the screen** | “Scroll down and tap Reply” | ✅ | — |
+| 🖐️ **Control the screen** | “Scroll down and tap Reply” · “Open WhatsApp and open my chat with Rahul” (reads the screen, taps, checks; needs screen control on) | ✅ | — |
 | 🔦 **Flashlight** | “Turn on the torch” | ✅ | Chrome only |
 | ⚙️ **Settings** | “Open Wi-Fi” · “Bluetooth settings” · “Do not disturb” | ✅ | — |
 | 📷 **Camera** | “Open the camera” · “Record a video” | ✅ | — |

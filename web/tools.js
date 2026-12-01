@@ -167,6 +167,29 @@ const APPS = {
 
 // ---------------------------------------------------------------- tools
 
+// ------------------------------------------------------------------ waiting for the screen
+
+// After opening an app or tapping, the new screen takes a moment to appear. Reading or tapping
+// waits until it has settled, so the AI sees WhatsApp, not the screen before it.
+let lastScreenChange = 0;
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+export function screenChanged() { lastScreenChange = Date.now(); }
+async function settle(ms = 1500) {
+  const wait = lastScreenChange + ms - Date.now();
+  if (wait > 0) await sleep(wait);
+}
+
+// Contacts often lack the country code that WhatsApp links need ("98765 43210" → "919876543210").
+const DIAL = { IN: '91', US: '1', GB: '44', AE: '971', SG: '65', AU: '61', CA: '1', LK: '94', MY: '60', SA: '966', DE: '49', FR: '33' };
+function withCountryCode(digits, settings) {
+  const cc = DIAL[String(settings.lang || '').split('-')[1]?.toUpperCase()];
+  let n = digits.replace(/^\+/, '');
+  if (n.startsWith('00')) n = n.slice(2);
+  if (cc && n.length === 11 && n.startsWith('0')) n = n.slice(1);
+  if (cc && n.length === 10) n = cc + n;
+  return n;
+}
+
 // ------------------------------------------------------------------ web reading
 
 const UA = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Mobile Safari/537.36' };
@@ -350,7 +373,7 @@ export const TOOLS = [
       const key = String(app_name).toLowerCase().trim();
       if (NATIVE) {
         const r = nativeSync('launchApp', app_name);
-        if (r?.ok) return r;
+        if (r?.ok) { screenChanged(); return r; }
       }
       const url = APPS[key] || APPS[key.replace(/^google /, '')] ||
         Object.entries(APPS).find(([k]) => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(key))?.[1];
@@ -393,12 +416,19 @@ export const TOOLS = [
   },
   {
     name: 'send_whatsapp',
-    description: 'Compose a WhatsApp message. If no number is given, WhatsApp asks the user to pick a chat.',
+    description: 'Open a WhatsApp chat with the message already typed (find the number with find_contact first). If no number is given, WhatsApp asks the user to pick a chat. This is the most reliable way to message someone on WhatsApp.',
     parameters: obj({ phone_number: S('Recipient number with country code, digits only, e.g. 919876543210'), message: S('Message text') }, ['message']),
     run: ({ phone_number, message }, ctx) => {
-      const n = cleanNumber(phone_number).replace(/^\+/, '');
+      const n = phone_number ? withCountryCode(cleanNumber(phone_number), ctx.settings) : '';
       const url = `https://wa.me/${n}?text=${encodeURIComponent(message)}`;
-      return { opened: launch(ctx, url, `WhatsApp${n ? ' to ' + n : ''}`, message) };
+      const opened = launch(ctx, url, `WhatsApp${n ? ' to ' + n : ''}`, message);
+      screenChanged();
+      const canTap = NATIVE && nativeSync('screenState')?.connected;
+      return {
+        opened,
+        next: canTap ? 'The chat is open with the message typed. Ask the user "Send it?" and only after they say yes call screen_action with action=tap, text="Send".'
+          : 'The chat is open with the message typed; the user taps Send.',
+      };
     },
   },
   {
@@ -740,17 +770,22 @@ export const TOOLS = [
     description: 'Read the text currently shown on the phone screen (the app under Jarvis). Use when the user asks you to read, summarise, explain or answer something about what is on their screen, e.g. a message, article or page.',
     parameters: obj({}),
     available: nativeOnly,
-    run: () => nativeSync('screenRead', '6000') || { error: 'Screen reading is not available' },
+    run: async () => { await settle(); return nativeSync('screenRead', '6000') || { error: 'Screen reading is not available' }; },
   },
   {
     name: 'screen_action',
-    description: 'Control the phone screen like Voice Access: go back, go home, recent apps, open notifications or quick settings, lock, screenshot, scroll, tap a button/link by its visible label, or type into the text box.',
+    description: 'Control the phone screen like Voice Access: go back, go home, recent apps, open notifications or quick settings, lock, screenshot, scroll, tap something by its label (use a label from read_screen "tappable"), or type into the text box. Call read_screen again afterwards to see the result.',
     parameters: obj({
       action: S('What to do', { enum: ['back', 'home', 'recents', 'notifications', 'quick_settings', 'lock', 'screenshot', 'scroll_up', 'scroll_down', 'scroll_left', 'scroll_right', 'tap', 'type'] }),
       text: S('For tap: the visible label to tap. For type: the text to type.'),
     }, ['action']),
     available: nativeOnly,
-    run: ({ action, text = '' }) => screenAction(action, text),
+    run: async ({ action, text = '' }) => {
+      await settle(900);
+      const r = screenAction(action, text);
+      screenChanged();
+      return r;
+    },
   },
   {
     name: 'ask_openjarvis',
