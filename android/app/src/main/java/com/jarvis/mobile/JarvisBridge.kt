@@ -564,6 +564,26 @@ class JarvisBridge(
         }
     }
 
+    // ================================================================== default assistant
+
+    /** True when Jarvis is the phone's default digital assistant (answers the assistant gesture). */
+    @JavascriptInterface
+    fun assistantState(): String {
+        val cr = ctx.contentResolver
+        val current = (Settings.Secure.getString(cr, "assistant") ?: "") + " " + (Settings.Secure.getString(cr, "voice_interaction_service") ?: "")
+        return JSONObject().put("isDefault", current.contains(ctx.packageName)).toString()
+    }
+
+    @JavascriptInterface
+    fun openAssistantSettings() {
+        val tries = listOf(
+            Intent(Settings.ACTION_VOICE_INPUT_SETTINGS),
+            Intent("android.settings.MANAGE_DEFAULT_APPS_SETTINGS"),
+            Intent(Settings.ACTION_SETTINGS),
+        )
+        tries.firstOrNull { start(it) }
+    }
+
     // ================================================================== scheduled commands
 
     @JavascriptInterface fun setSchedules(json: String) { Scheduler.set(ctx, json) }

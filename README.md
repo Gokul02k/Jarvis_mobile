@@ -133,6 +133,8 @@ Lets Jarvis go back, go home, scroll, tap buttons by their name, type, and read 
 2. **Android 13+:** if it says **Restricted setting**, tap **Open app info**, then **⋮** (top right) → **Allow restricted settings**, and turn it on again. This is normal for apps installed outside the Play Store.
 3. Use it from the floating bubble while you're in another app; commands act on whatever is on screen.
 
+> ⚠️ **Payment and banking apps** (Google Pay, PhonePe, Paytm, bank apps) may refuse to work, or lock themselves, while screen control is on. Before paying, say **“turn off screen control”** or tap **Turn off screen control** (Settings → Commands). If Google Pay is already restricted: turn screen control off, force-stop Google Pay and open it again.
+
 ## 🗣️ What the AI can do
 
 Just say it naturally. The AI decides which of its 38 actions to use.
@@ -216,7 +218,10 @@ Tabs: **General · Brain · Voice · Commands · Phone · About**. **Swipe left 
    - **Phone → Grant permissions** (microphone, contacts, phone, location, calendar, notifications, display over other apps)
    - **Phone → Allow running in background** (so Android doesn't kill it)
    - **Start bubble** 🫧 (the blue button at the top of the home screen, or Settings → Phone)
-4. **Hands-free:** turn on **Listen for “Jarvis”** (Settings → Phone, or *Wake word* on the home screen), then just say *“Jarvis, …”*, no tap needed. Turn on **Voice → Keep the conversation going** to ask follow-ups without saying “Jarvis” again.
+4. **Talk without tapping:**
+   - **Assistant button (recommended):** Settings → Phone → **Set Jarvis as default assistant**. Then long-press power or home (or swipe from a bottom corner) and Jarvis listens, even inside other apps. No battery use.
+   - **Wake word:** Settings → Voice → **Wake word** (or *Wake word* on the home screen), then say *“Jarvis, …”*. It keeps the mic busy and uses more battery.
+   - **Voice → Keep the conversation going** lets you ask follow-ups without tapping or saying “Jarvis” again.
 5. *(Optional)* **Commands → Notifications**, **Screen control** and **Morning briefing**, **Start on boot**, and the **“Talk to Jarvis”** quick-settings tile.
 
 **Updating:** Settings → About → **Check for updates → Update now**. Jarvis downloads the new build, Android asks you to confirm, and your settings, keys and memory are kept. A dot on ⚙ tells you when an update is ready. *(Builds made before in-app updates existed need one manual install from the release page.)*
@@ -302,6 +307,7 @@ In the app, either choose **Brain → OpenJarvis**, or keep another provider and
 - **Instant commands understand English.** Other languages still work; they go to the AI.
 - **Wake word** uses Android's speech service in a loop. It works well but uses more battery than tap-to-talk. Some phones (Xiaomi, Oppo, Vivo, Samsung) also need *Autostart* or *No restrictions* for Jarvis in battery settings.
 - Android 14+ won't allow the microphone at boot, so after a restart the bubble comes back but you need to tap it once before the wake word works.
+- **Payment and banking apps** may lock while screen control (an accessibility service) is on; turn it off before paying.
 - Android only lets apps **open** the Wi-Fi, Bluetooth and mobile-data panels, not switch them; with screen control on you can then say “tap Bluetooth”.
 - The APK is signed with a public sideload key, so updates install over each other. If you publish to the Play Store, use your own key.
 

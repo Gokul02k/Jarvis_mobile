@@ -215,6 +215,8 @@
           <article class="s-card">
             <header class="s-head"><h3>Listening</h3></header>
             <div class="s-body">
+              <label class="switch"><input type="checkbox" class="wake-toggle"><i></i>
+                <span><b>Wake word</b><small>listens all the time for your wake word. The mic stays busy and switches on and off, and it uses more battery; the assistant button (Settings → Phone) doesn't</small></span></label>
               <div class="row">
                 <label class="grow">Wake word
                   <input data-key="wakeWord" placeholder="jarvis">
@@ -331,6 +333,19 @@
 
         <!-- ============================================================ Phone -->
         <section class="tab-panel" data-panel="phone" hidden>
+          <article class="s-card wide android-only">
+            <header class="s-head"><h3>Assistant button</h3><button type="button" class="info" aria-label="More info">i</button></header>
+            <div class="s-body">
+              <p class="s-more" hidden>Make Jarvis your phone's default assistant. Then long-press the power or home button, or swipe up from a bottom corner (depends on your phone), and Jarvis starts listening: no wake word and no battery use. If the bubble is running, it listens right there without leaving the app you're in.</p>
+              <div class="update-status" id="assist-status" data-tone="idle">
+                <span class="upd-dot"></span>
+                <span><b id="assist-title">Not set</b><small id="assist-detail">Jarvis isn't your default assistant yet</small></span>
+              </div>
+              <button type="button" id="btn-assistant" class="btn primary">Set Jarvis as default assistant</button>
+              <p class="hint">In the screen that opens, choose <b>Default digital assistant app</b> (or <b>Digital assistant</b>) → <b>Jarvis</b>. On some phones it's under Settings → Apps → <b>Default apps</b>. To use the power button, also turn on <b>Press and hold power button → Digital assistant</b> in your phone's settings.</p>
+            </div>
+          </article>
+
           <article class="s-card">
             <header class="s-head"><h3>Floating Jarvis</h3><button type="button" class="info" aria-label="More info">i</button></header>
             <div class="s-body">
@@ -343,7 +358,7 @@
                 <button type="button" id="btn-bubble-start" class="btn primary">Start bubble</button>
                 <button type="button" id="btn-bubble-stop" class="btn">Stop bubble</button>
               </div>
-              <label class="switch"><input type="checkbox" id="chk-wake"><i></i>
+              <label class="switch"><input type="checkbox" id="chk-wake" class="wake-toggle"><i></i>
                 <span><b>Listen for “Jarvis” (hands-free)</b><small>say “Jarvis, …” any time instead of tapping the bubble</small></span></label>
               <label class="switch"><input type="checkbox" id="chk-boot"><i></i>
                 <span><b>Start when the phone turns on</b><small>the bubble comes back after a restart</small></span></label>

@@ -5,4 +5,8 @@
         <item name="android:navigationBarColor">@color/jarvis_bg</item>
         <item name="android:colorAccent">@color/jarvis_accent</item>
     </style>
+    <style name="Theme.Jarvis.Invisible" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowNoDisplay">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

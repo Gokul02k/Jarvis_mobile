@@ -313,9 +313,15 @@ async function setWake(on) {
     if (state === 'wake' || state === 'listening') { stopRec(); setState('idle'); }
   }
   store.set('wake', on);
-  const chk = document.querySelector('#chk-wake');
-  if (chk) chk.checked = on;
+  syncWakeToggles();
 }
+
+// Every "Wake word" switch (Voice tab, Phone tab) shows and changes the same setting.
+function syncWakeToggles() {
+  for (const el of document.querySelectorAll('.wake-toggle')) el.checked = !!store.get('wake', false);
+}
+document.querySelectorAll('.wake-toggle').forEach(el => el.addEventListener('change', () => setWake(el.checked)));
+syncWakeToggles();
 
 document.addEventListener('visibilitychange', async () => {
   if (IS_BUBBLE) return;
@@ -738,6 +744,8 @@ function showTab(name, dir) {
   form.querySelector('.settings-body').scrollTop = 0;
   if (tab.dataset.tab === 'about') refreshAbout();
   if (tab.dataset.tab === 'commands') { renderCustom(); refreshScreenState(); refreshNotifyState(); }
+  if (tab.dataset.tab === 'phone') refreshAssistState();
+  if (tab.dataset.tab === 'voice' || tab.dataset.tab === 'phone') syncWakeToggles();
   try { localStorage.setItem('jarvis.settingsTab', tab.dataset.tab); } catch { }
 }
 // Swipe left / right inside Settings to move between tabs.
@@ -882,6 +890,15 @@ function syncSchedules() {
 }
 $('#btn-try-briefing').addEventListener('click', () => { dialog.close(); handleCommand('morning briefing'); });
 
+function refreshAssistState() {
+  if (!NATIVE || typeof NATIVE.assistantState !== 'function') return;
+  const yes = !!nativeSync('assistantState')?.isDefault;
+  $('#assist-status').dataset.tone = yes ? 'ok' : 'idle';
+  $('#assist-title').textContent = yes ? 'Jarvis is your assistant' : 'Not set';
+  $('#assist-detail').textContent = yes ? 'long-press power or home (or swipe from a corner) to talk' : 'Jarvis isn\'t your default assistant yet';
+  $('#btn-assistant').textContent = yes ? 'Change default assistant' : 'Set Jarvis as default assistant';
+}
+
 function refreshNotifyState() {
   if (!NATIVE) return;
   const st = nativeSync('notifyState') || {};
@@ -913,12 +930,13 @@ function refreshScreenState() {
 if (NATIVE) {
   $('#btn-screen-on').addEventListener('click', () => NATIVE.openScreenSetup('accessibility'));
   $('#btn-notify-on').addEventListener('click', () => NATIVE.openNotifyAccess());
+  $('#btn-assistant').addEventListener('click', () => NATIVE.openAssistantSettings());
   $('#btn-app-info').addEventListener('click', () => NATIVE.openScreenSetup('app_info'));
   $('#btn-screen-off').addEventListener('click', () => {
     nativeSync('screenDisable');
     setTimeout(refreshScreenState, 600);
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && dialog.open) { refreshScreenState(); refreshNotifyState(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && dialog.open) { refreshScreenState(); refreshNotifyState(); refreshAssistState(); } });
 }
 
 // Show the cleaned-up key once the field is left.
@@ -934,9 +952,7 @@ if (NATIVE) {
   $('#btn-bubble-start').addEventListener('click', () => {
     if (startBubble()) dialog.close();
   });
-  const wakeChk = $('#chk-wake');
-  wakeChk.checked = !!store.get('wake', false);
-  wakeChk.addEventListener('change', () => setWake(wakeChk.checked));
+
   $('#btn-bubble-stop').addEventListener('click', () => NATIVE.stopBubble());
   const boot = $('#chk-boot');
   boot.checked = !!nativeSync('bubbleState')?.onBoot;
